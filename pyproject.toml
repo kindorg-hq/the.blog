@@ -20,7 +20,7 @@ lxml = "^6.1.0"
 PyJWT = "^2.15.0"
 cryptography = "^50.0.0"
 gunicorn = ">=22,<27"
-uvicorn = {extras = ["standard"], version = ">=0.20,<0.55"}
+uvicorn = {extras = ["standard"], version = ">=0.20,<0.56"}
 sentry-sdk = "^2.8.0"
 urllib3 = "^2.8.0"
 tzdata = ">=2024.1,<2027.0"
