@@ -59,8 +59,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     avatar = models.URLField(null=True, blank=True)
     secret_hash = models.CharField(max_length=24, unique=True)
 
-    city = models.CharField(max_length=128, null=True)
-    country = models.CharField(max_length=128, null=True)
+    city = models.CharField(max_length=128, null=True, blank=True)
+    country = models.CharField(max_length=128, null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -72,8 +72,8 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
-    is_banned = models.DateTimeField(null=True)
-    deleted_at = models.DateTimeField(null=True)
+    is_banned = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
 
     objects = UserAccountManager()
 
