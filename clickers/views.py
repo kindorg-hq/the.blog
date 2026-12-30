@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, render
 from clickers.models import Clicker
 from comments.models import Comment
 from posts.models import Post
-from utils.request import parse_ip_address
+from utils.request import visitor_hash
 
 
 def click_comment(request, comment_id):
@@ -21,7 +21,7 @@ def click_comment(request, comment_id):
     clicker, is_created = Clicker.objects.get_or_create(
         post_id=comment.post_id,
         block=comment.id,
-        ipaddress=parse_ip_address(request),
+        ipaddress=visitor_hash(request),
         defaults=dict(
             post_id=comment.post_id,
             comment_id=comment.id,
@@ -46,7 +46,7 @@ def click_block(request, post_slug, block):
     clicker, is_created = Clicker.objects.get_or_create(
         post=post,
         block=block,
-        ipaddress=parse_ip_address(request),
+        ipaddress=visitor_hash(request),
         defaults=dict(
             useragent=request.META.get("HTTP_USER_AGENT", "")[:256],
         )
