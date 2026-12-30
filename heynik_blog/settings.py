@@ -189,6 +189,7 @@ TELEGRAM_MAIN_CHAT_ID = os.getenv("TELEGRAM_MAIN_CHAT_ID")
 AUTH_USER_MODEL = "users.User"
 
 SESSION_COOKIE_AGE = 300 * 24 * 60 * 60  # 300 days
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG  # local development is plain http
 SENTRY_DSN = os.getenv("SENTRY_DSN")
 
 APP_HOST = "heynik.blog"
