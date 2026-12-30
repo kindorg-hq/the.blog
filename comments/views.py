@@ -48,9 +48,7 @@ def create_comment(request):
         created_at=timezone.now(),
     )
 
-    Post.objects.filter(id=post.id).update(
-        comment_count=Comment.visible_objects().filter(post=post).count()
-    )
+    update_comment_count(post.id)
 
     if comment.block:
         response_template = "comments/partials/create-inline-comment-response.html"
@@ -64,6 +62,12 @@ def create_comment(request):
     })
 
 
+def update_comment_count(post_id):
+    Post.objects.filter(id=post_id).update(
+        comment_count=Comment.visible_objects().filter(post_id=post_id).count()
+    )
+
+
 def delete_comment(request, comment_id):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
@@ -73,5 +77,6 @@ def delete_comment(request, comment_id):
 
     comment = get_object_or_404(Comment, id=comment_id)
     comment.delete()
+    update_comment_count(comment.post_id)
 
     return HttpResponse("☠️ Deleted")
