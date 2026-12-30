@@ -1,3 +1,8 @@
+from datetime import datetime
+
+from common.markdown.source import standard_markdown
+
+
 def test_robots_txt_has_content_signals_and_ai_crawlers(client):
     response = client.get("/robots.txt")
     assert b"Content-Signal: search=yes, ai-input=yes, ai-train=yes" in response.content
@@ -55,3 +60,26 @@ def test_api_catalog_is_a_linkset(client, db):
     assert response["Content-Type"].startswith("application/linkset+json")
     items = response.json()["linkset"][0]["item"]
     assert any(item["href"].endswith("/rss/") for item in items)
+
+
+def test_markdown_names_author_date_and_source(client, post):
+    type(post).objects.update(published_at=datetime(2026, 6, 20, 12))
+    content = client.get(f"/blog/{post.slug}/", HTTP_ACCEPT="text/markdown").content.decode()
+    assert "Author: Nik ILyushkin" in content
+    assert "Published: 2026-06-20" in content
+    assert "Source: https://heynik.blog/blog/hello-world/" in content
+
+
+def test_markdown_has_no_custom_syntax():
+    text = (
+        "[[[  \n### Why\nBecause. ]]]\n[[[.wide\nWide\n]]]\n"
+        "{{{ ![](https://example.com/a.png) }}}\n% A quote.\n\nSome [? hidden ?] text"
+    )
+    assert standard_markdown(text) == (
+        "### Why\nBecause.\n\nWide\n\n![](https://example.com/a.png)\n\n> A quote.\n\nSome hidden text"
+    )
+
+
+def test_markdown_keeps_code_and_standard_syntax():
+    text = "- [a](https://example.com)\n  - 50 % off\n\n```\n% ls\n    if [? x ?]\n```"
+    assert standard_markdown(text) == text

@@ -4,6 +4,7 @@ from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 
 from comments.models import Comment
+from common.markdown.source import standard_markdown
 from posts.forms import PostEditForm
 from posts.models import Post
 from posts.renderers import render_list, render_list_all, render_post
@@ -160,7 +161,17 @@ def markdown_response(parts):
 
 
 def render_post_markdown(post):
-    return markdown_response([f"# {post.title}" if post.title else None, post.subtitle, post.text])
+    source = "\n".join([
+        f"Author: {settings.TITLE}  ",
+        f"Published: {post.published_at:%Y-%m-%d}  ",
+        f"Source: https://{settings.APP_HOST}{post.get_absolute_url()}",
+    ])
+    return markdown_response([
+        f"# {post.title}" if post.title else None,
+        post.subtitle,
+        source,
+        standard_markdown(post.text or ""),
+    ])
 
 
 def render_index_markdown(request):
