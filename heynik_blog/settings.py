@@ -164,7 +164,9 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Cloudflare says what the visitor used; ingress-nginx overwrites X-Forwarded-Proto
+# with "http", because the tunnel reaches it over plain http
+SECURE_PROXY_SSL_HEADER = ("HTTP_CF_VISITOR", '{"scheme":"https"}')
 
 # Email
 
