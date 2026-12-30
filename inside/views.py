@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.forms import EmailField
 from django.shortcuts import render
 from django.template import loader
+from django.views.decorators.csrf import csrf_exempt
 
 from inside.models import Subscriber
 from inside.senders.email import send_vas3k_email
@@ -66,6 +67,14 @@ def subscribe(request):
 
 
 def confirm(request, secret_hash):
+    # mail scanners open links, so a link only shows the button and the button does the work
+    if request.method != "POST":
+        return render(request, "confirm.html", {
+            "title": "Subscribe to new posts?",
+            "message": "Press the button and new posts will come straight to your email",
+            "button": "Confirm subscription",
+        })
+
     subscriber = Subscriber.objects.filter(secret_hash=secret_hash).update(is_confirmed=True)
 
     if subscriber:
@@ -80,7 +89,15 @@ def confirm(request, secret_hash):
         })
 
 
+@csrf_exempt  # mail clients send the one-click POST without a cookie (RFC 8058), the secret is the key
 def unsubscribe(request, secret_hash):
+    if request.method != "POST":
+        return render(request, "confirm.html", {
+            "title": "Unsubscribe?",
+            "message": "Press the button and I will delete your email from the db",
+            "button": "Unsubscribe",
+        })
+
     Subscriber.objects.filter(secret_hash=secret_hash).delete()
 
     return render(request, "message.html", {

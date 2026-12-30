@@ -1,6 +1,7 @@
 import hashlib
 
 import pytest
+from django.test import Client
 
 from inside.models import Subscriber
 
@@ -13,11 +14,11 @@ def test_subscribe_confirm_unsubscribe(client, mailoutbox):
     assert not subscriber.is_confirmed
     assert f"/subscribe/confirm/{subscriber.secret_hash}/" in mailoutbox[0].body
 
-    client.get(f"/subscribe/confirm/{subscriber.secret_hash}/")
+    client.post(f"/subscribe/confirm/{subscriber.secret_hash}/")
     subscriber.refresh_from_db()
     assert subscriber.is_confirmed
 
-    client.get(f"/unsubscribe/{subscriber.secret_hash}/")
+    client.post(f"/unsubscribe/{subscriber.secret_hash}/")
     assert not Subscriber.objects.exists()
 
 
@@ -37,3 +38,30 @@ def test_bad_email_is_rejected(client, mailoutbox, email):
     assert b"not an e-mail" in response.content
     assert not Subscriber.objects.exists()
     assert not mailoutbox
+
+
+@pytest.mark.parametrize("path", ["/subscribe/confirm/{}/", "/unsubscribe/{}/"])
+def test_opening_a_link_changes_nothing(client, path):
+    subscriber = Subscriber.objects.create(email="reader@example.com", secret_hash="s3cret")
+    response = client.get(path.format("s3cret"))
+    assert response.status_code == 200
+    assert b'<form method="post">' in response.content
+    subscriber.refresh_from_db()
+    assert not subscriber.is_confirmed
+
+
+def test_mail_client_unsubscribes_in_one_click(client, mailoutbox):
+    client.post("/subscribe/", {"email": "reader@example.com"})
+    headers = mailoutbox[0].extra_headers
+    secret = Subscriber.objects.get().secret_hash
+    assert headers["List-Unsubscribe"] == f"<https://heynik.blog/unsubscribe/{secret}/>"
+    assert headers["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
+
+    mail_client = Client(enforce_csrf_checks=True)
+    response = mail_client.post(f"/unsubscribe/{secret}/", {"List-Unsubscribe": "One-Click"})
+    assert response.status_code == 200
+    assert not Subscriber.objects.exists()
+
+
+def test_confirm_with_unknown_secret_is_an_error(client):
+    assert b"Unknown email" in client.post("/subscribe/confirm/nope/").content
