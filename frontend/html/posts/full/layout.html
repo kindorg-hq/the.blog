@@ -17,6 +17,8 @@
     {% if "color" in post.data %}color: {{ post.data.color }};{% endif %}
 {% endblock %}
 
+{% block description %}{% firstof post.og_description post.subtitle settings.DESCRIPTION %}{% endblock %}
+
 {% block meta %}
     <meta name="robots" content="index, follow">
     <meta property="author" content="{{ settings.AUTHOR }}">

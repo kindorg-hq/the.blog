@@ -3,7 +3,7 @@
     <head>
         <title>{% block title %}{{ settings.TITLE | safe }}{% endblock %}</title>
         <meta charset="UTF-8">
-        <meta name="description" content="{{ settings.DESCRIPTION }}">
+        <meta name="description" content="{% block description %}{{ settings.DESCRIPTION }}{% endblock %}">
         <meta name="keywords" content="{{ settings.KEYWORDS }}">
         <meta name="author" content="{{ settings.AUTHOR }}">
         <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
