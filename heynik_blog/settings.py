@@ -200,6 +200,9 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.heynik.blog",
 ]
 
+# Two years, renewed on every visit; this host only. Browsers remember it: https must stay
+SECURE_HSTS_SECONDS = 0 if DEBUG else 2 * 365 * 24 * 60 * 60
+
 AUTHOR = "@nikilyushkin"
 TITLE = "Nik ILyushkin"
 DESCRIPTION = "Platform engineering, multi-cloud strategy and FinOps — written from inside a regulated enterprise by Nik Ilyushkin, Head of Cloud at IAG."
