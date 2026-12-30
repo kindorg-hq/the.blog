@@ -1,5 +1,6 @@
 import html
 import mistune
+from mistune.util import safe_entity
 from urllib.parse import unquote
 from slugify import slugify
 
@@ -59,6 +60,8 @@ class Vas3kRenderer(mistune.HTMLRenderer):
     def simple_image(self, src, alt="", title=None):
         title = title or alt
         image_tag = f'<img src="{mistune.escape(src)}" alt="{mistune.escape(title)}">'
+        if self._escape:  # comments: the title is raw user input; posts may use HTML in captions
+            title = safe_entity(title)
         caption = f"<figcaption>{title}</figcaption>" if title else ""
         return f'<figure>{image_tag}{caption}</figure>'
 
