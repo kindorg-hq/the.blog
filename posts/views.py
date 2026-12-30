@@ -127,16 +127,23 @@ def show_post(request, post_type, post_slug):
 
     # AI agents can ask for the markdown source via "Accept: text/markdown"
     if not post.is_raw_html and wants_markdown(request):
-        return render_post_markdown(post)
+        return keep_draft_out_of_search(post, render_post_markdown(post))
 
     comments = Comment.visible_objects()\
         .filter(post=post)\
         .order_by("created_at")
 
-    return render_post(request, post, {
+    return keep_draft_out_of_search(post, render_post(request, post, {
         "post": post,
         "comments": comments,
-    })
+    }))
+
+
+def keep_draft_out_of_search(post, response):
+    # drafts are shared by link (?preview=1), a crawler that finds one must not index it
+    if not post.is_published():
+        response["X-Robots-Tag"] = "noindex"
+    return response
 
 
 def wants_markdown(request):
