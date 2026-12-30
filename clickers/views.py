@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db.models import F
 from django.http import Http404, HttpResponseNotAllowed, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -12,7 +13,10 @@ def click_comment(request, comment_id):
     if request.method != "POST":
         return HttpResponseNotAllowed(["POST"])
 
-    comment = get_object_or_404(Comment, id=comment_id)
+    try:
+        comment = get_object_or_404(Comment, id=comment_id)
+    except ValidationError:  # not a UUID
+        raise Http404()
 
     clicker, is_created = Clicker.objects.get_or_create(
         post_id=comment.post_id,
@@ -22,7 +26,7 @@ def click_comment(request, comment_id):
             post_id=comment.post_id,
             comment_id=comment.id,
             block=comment.id,
-            useragent=request.META.get("HTTP_USER_AGENT", ""),
+            useragent=request.META.get("HTTP_USER_AGENT", "")[:256],
         )
     )
 
@@ -44,7 +48,7 @@ def click_block(request, post_slug, block):
         block=block,
         ipaddress=parse_ip_address(request),
         defaults=dict(
-            useragent=request.META.get("HTTP_USER_AGENT", ""),
+            useragent=request.META.get("HTTP_USER_AGENT", "")[:256],
         )
     )
 
