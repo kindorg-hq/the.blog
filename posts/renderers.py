@@ -1,4 +1,5 @@
 from django.db.models import Count
+from django.http import Http404
 from django.shortcuts import render
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 
@@ -35,6 +36,9 @@ def render_list_all(request, posts, context=None):
         posts = paginator.page(1)
     except EmptyPage:
         posts = paginator.page(paginator.num_pages)
+
+    if not posts:
+        raise Http404()
 
     context = context or {}
     current_post_template = post_config_by_type(posts[0].type).card_template
