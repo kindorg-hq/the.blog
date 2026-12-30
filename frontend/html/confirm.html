@@ -7,12 +7,12 @@
         <div class="block-title">{{ title }}</div>
 
         <div class="block-description">
-            {{ message }}
-        </div>
+            <p>{{ message }}</p>
 
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit" class="button button-big">{{ button }}</button>
-        </form>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="button button-big">{{ button }}</button>
+            </form>
+        </div>
     </div>
 {% endblock %}
