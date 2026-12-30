@@ -4,7 +4,7 @@ from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 
 from clickers.models import Clicker
 from posts.models import Post
-from utils.request import parse_ip_address
+from utils.request import visitor_hash
 from heynik_blog.posts import DEFAULT_LIST_ITEMS_PER_PAGE, PostTypeConfig, post_config_by_type
 
 
@@ -79,7 +79,7 @@ def render_post(request, post, context=None):
 
     user_votes = set(
         Clicker.objects
-        .filter(post=post, ipaddress=parse_ip_address(request))
+        .filter(post=post, ipaddress=visitor_hash(request))
         .all().values_list("block", flat=True)
     )
 
