@@ -3,6 +3,7 @@ from pathlib import Path
 from random import randint
 
 import sentry_sdk
+from django.core.exceptions import ImproperlyConfigured
 from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
@@ -11,6 +12,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY") or "wow so secret"
 DEBUG = (os.getenv("DEBUG") != "false")
+if not DEBUG and not os.getenv("SECRET_KEY"):
+    raise ImproperlyConfigured("SECRET_KEY is required in production: the default is public")
 
 ALLOWED_HOSTS = ["0.0.0.0", "127.0.0.1", "heynik.blog", "www.heynik.blog", "localhost"]
 INTERNAL_IPS = ["127.0.0.1"]
