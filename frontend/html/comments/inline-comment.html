@@ -8,7 +8,7 @@
         >{{ comment.upvotes }}</div>
     </div>
 
-    <div class="inline-comments-author" onclick="return nick('{{ comment.author_name }}', '#inline-comment-text-{{ block }}');">
+    <div class="inline-comments-author" onclick="return nick('{{ comment.author_name|escapejs }}', '#inline-comment-text-{{ block }}');">
         {{ comment.author_name }}
     </div>
 
