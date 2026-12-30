@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+
+{% block body %}
+    <div class="container block message">
+        <div class="block-icon"><i class="fas fa-envelope"></i></div>
+
+        <div class="block-title">{{ title }}</div>
+
+        <div class="block-description">
+            {{ message }}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="button button-big">{{ button }}</button>
+        </form>
+    </div>
+{% endblock %}

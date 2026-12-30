@@ -37,7 +37,8 @@ def send_vas3k_email(subscriber: Subscriber, subject: str, html: str, force: boo
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[subscriber.email],
         headers={
-            "List-Unsubscribe": f"https://{settings.APP_HOST}/unsubscribe/{subscriber.secret_hash}/"
+            "List-Unsubscribe": f"<https://{settings.APP_HOST}/unsubscribe/{subscriber.secret_hash}/>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         },
         **kwargs
     )
