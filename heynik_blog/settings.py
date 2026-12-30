@@ -3,6 +3,7 @@ from pathlib import Path
 from random import randint
 
 import sentry_sdk
+from django.core.exceptions import ImproperlyConfigured
 from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
@@ -11,6 +12,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY") or "wow so secret"
 DEBUG = (os.getenv("DEBUG") != "false")
+if not DEBUG and not os.getenv("SECRET_KEY"):
+    raise ImproperlyConfigured("SECRET_KEY is required in production: the default is public")
 
 ALLOWED_HOSTS = ["0.0.0.0", "127.0.0.1", "heynik.blog", "www.heynik.blog", "localhost"]
 INTERNAL_IPS = ["127.0.0.1"]
@@ -42,6 +45,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "utils.middleware.reject_nul_in_path",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -164,7 +168,9 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Cloudflare says what the visitor used; ingress-nginx overwrites X-Forwarded-Proto
+# with "http", because the tunnel reaches it over plain http
+SECURE_PROXY_SSL_HEADER = ("HTTP_CF_VISITOR", '{"scheme":"https"}')
 
 # Email
 
@@ -187,6 +193,7 @@ TELEGRAM_MAIN_CHAT_ID = os.getenv("TELEGRAM_MAIN_CHAT_ID")
 AUTH_USER_MODEL = "users.User"
 
 SESSION_COOKIE_AGE = 300 * 24 * 60 * 60  # 300 days
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG  # local development is plain http
 SENTRY_DSN = os.getenv("SENTRY_DSN")
 
 APP_HOST = "heynik.blog"
@@ -196,6 +203,9 @@ CSRF_TRUSTED_ORIGINS = [
     "https://heynik.blog",
     "https://*.heynik.blog",
 ]
+
+# Two years, renewed on every visit; this host only. Browsers remember it: https must stay
+SECURE_HSTS_SECONDS = 0 if DEBUG else 2 * 365 * 24 * 60 * 60
 
 AUTHOR = "@nikilyushkin"
 TITLE = "Nik ILyushkin"

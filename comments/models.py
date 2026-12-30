@@ -65,9 +65,6 @@ class Comment(models.Model):
     def decrement_vote_count(self):
         return Comment.objects.filter(id=self.id).update(upvotes=F("upvotes") - 1)
 
-    def is_deletable_by(self, user):
-        return user == self.author or user.is_admin()
-
     @classmethod
     def visible_objects(cls, show_deleted=False):
         comments = cls.objects\

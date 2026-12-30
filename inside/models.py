@@ -1,4 +1,4 @@
-import hashlib
+import secrets
 
 from django.db import models
 
@@ -16,5 +16,6 @@ class Subscriber(models.Model):
         ordering = ("-created_at",)
 
     @classmethod
-    def generate_secret(cls, email):
-        return hashlib.sha224(str(email).encode()).hexdigest()
+    def generate_secret(cls):
+        # the only key to confirm/unsubscribe, so it must not be derivable from the email
+        return secrets.token_hex(28)
