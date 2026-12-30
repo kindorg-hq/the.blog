@@ -8,7 +8,7 @@
         <meta name="author" content="{{ settings.AUTHOR }}">
         <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
         <meta name="format-detection" content="telephone=no">
-        <link rel="canonical" href="https://{{ settings.APP_HOST }}{{ request.get_full_path_info }}">
+        <link rel="canonical" href="https://{{ settings.APP_HOST }}{{ request.path|iriencode }}{% if posts.number > 1 %}?page={{ posts.number }}{% endif %}">
         {% block meta %}
             <meta property="og:title" content="{{ settings.TITLE }}">
             <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}">
