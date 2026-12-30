@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.forms import EmailField
 from django.shortcuts import render
 from django.template import loader
 
@@ -21,8 +23,9 @@ def subscribe(request):
                        "Refresh the page and try again"
         })
 
-    email = request.POST.get("email")
-    if not email or "@" not in email or "." not in email:
+    try:
+        email = EmailField(max_length=256).clean(request.POST.get("email"))
+    except ValidationError:
         return render(request, "error.html", {
             "title": "Hmmmmmm....",
             "message": "It's not an e-mail, is it?"
@@ -31,7 +34,7 @@ def subscribe(request):
     subscriber, is_created = Subscriber.objects.get_or_create(
         email=email,
         defaults=dict(
-            secret_hash=Subscriber.generate_secret(email),
+            secret_hash=Subscriber.generate_secret(),
         )
     )
 
