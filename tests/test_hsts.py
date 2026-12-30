@@ -9,10 +9,10 @@ def production_setting(name):
     return subprocess.check_output([sys.executable, "-c", code], env=env, text=True).strip()
 
 
-def test_hsts_is_one_week_in_production():
-    assert production_setting("SECURE_HSTS_SECONDS") == "604800"
+def test_hsts_is_two_years_in_production():
+    assert production_setting("SECURE_HSTS_SECONDS") == "63072000"
 
 
 def test_hsts_header(client, db, settings):
-    settings.SECURE_HSTS_SECONDS = 604800
-    assert client.get("/", secure=True)["Strict-Transport-Security"] == "max-age=604800"
+    settings.SECURE_HSTS_SECONDS = 63072000
+    assert client.get("/", secure=True)["Strict-Transport-Security"] == "max-age=63072000"

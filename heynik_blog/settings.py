@@ -197,8 +197,8 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.heynik.blog",
 ]
 
-# One week, this host only: browsers remember it, so a longer time is hard to undo
-SECURE_HSTS_SECONDS = 0 if DEBUG else 7 * 24 * 60 * 60
+# Two years, renewed on every visit; this host only. Browsers remember it: https must stay
+SECURE_HSTS_SECONDS = 0 if DEBUG else 2 * 365 * 24 * 60 * 60
 
 AUTHOR = "@nikilyushkin"
 TITLE = "Nik ILyushkin"
